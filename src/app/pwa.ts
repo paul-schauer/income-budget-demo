@@ -147,8 +147,8 @@ function setupInstall() {
     installBtn.textContent = "Install";
     installBtn.title = "Install this app on your device";
     installBtn.hidden = true;
-    const exportBtn = document.getElementById("exportBtn");
-    actions.insertBefore(installBtn, exportBtn && exportBtn.parentNode === actions ? exportBtn : null);
+    const themeBtn = document.getElementById("themeBtn");
+    actions.insertBefore(installBtn, themeBtn && themeBtn.parentNode === actions ? themeBtn : null);
     installBtn.addEventListener("click", async () => {
       const prompt = installPrompt;
       if (!prompt) return;

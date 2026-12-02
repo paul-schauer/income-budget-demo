@@ -736,8 +736,8 @@ function renderPaycheck(ctx: AppContext) {
   }
 
   const stats = [
-    [combined ? "Household take-home / yr" : mine ? "Your take-home / yr" : "Annual take-home", money(v.net)],
-    [mine ? "Your taxes / yr" : "Annual taxes", money(v.taxes)],
+    ["Annual take-home", money(v.net)],
+    ["Annual taxes", money(v.taxes)],
     ["Effective tax rate", pct(v.gross > 0 ? v.taxes / v.gross : 0)],
     ["Federal bracket", pct(r.federalMarginal, 0)],
   ];
@@ -949,7 +949,11 @@ function renderIncome() {
   $("#incomeList").hidden = !state.extraIncome.length;
   $("#incTypeHint").textContent = incomeKind(($("#incType") as HTMLSelectElement).value).hint;
   $("#incSubmit").textContent = editingIncomeId ? "Save income" : "Add income";
-  $("#incCancel").hidden = !editingIncomeId;
+}
+
+/** Fold or unfold the add-income form (a <details> under the list). */
+function showIncomeForm(open: boolean) {
+  ($("#incomeAdd") as HTMLDetailsElement).open = open;
 }
 
 function resetIncomeForm() {
@@ -987,10 +991,14 @@ function setupIncome() {
     if (existing) Object.assign(existing, entry);
     else state.extraIncome.push({ id: uid(), ...entry });
     resetIncomeForm();
+    showIncomeForm(false);
     commit();
   });
 
-  $("#incCancel").addEventListener("click", () => { resetIncomeForm(); renderIncome(); });
+  $("#incCancel").addEventListener("click", () => { resetIncomeForm(); showIncomeForm(false); renderIncome(); });
+  $("#incomeAdd").addEventListener("toggle", () => {
+    if (($("#incomeAdd") as HTMLDetailsElement).open && !editingIncomeId) $("#incName").focus();
+  });
 
   $("#incomeList").addEventListener("click", (e) => {
     if (!(e.target instanceof Element)) return;
@@ -1007,12 +1015,13 @@ function setupIncome() {
       ($("#incRecurrence") as HTMLSelectElement).value = item.recurrence;
       ($("#incType") as HTMLSelectElement).value = item.type;
       ($("#incOwner") as HTMLSelectElement).value = item.owner;
+      showIncomeForm(true);
       renderIncome();
       $("#incAmount").focus();
       return;
     }
     state.extraIncome.splice(idx, 1);
-    if (editingIncomeId === id) resetIncomeForm();
+    if (editingIncomeId === id) { resetIncomeForm(); showIncomeForm(false); }
     commit();
     showToast(`Removed “${item.name}”`, () => {
       state.extraIncome.splice(Math.min(idx, state.extraIncome.length), 0, item);
@@ -1057,27 +1066,31 @@ function renderBudget(ctx: AppContext) {
 
   const hasPay = r.net > 0;
   $("#budgetPayNotice").hidden = hasPay;
+  $("#budgetSummary").setAttribute("aria-label", `Totals per ${PERIODS[vp].noun}`);
   $("#budgetSummary").innerHTML = hasPay ? `
-    <div class="stat"><div class="k">Take-home / ${PERIODS[vp].noun}</div><div class="v">${money(netV)}</div></div>
-    <div class="stat"><div class="k">Budgeted / ${PERIODS[vp].noun}</div><div class="v">${money(budgetV)}</div></div>
+    <div class="stat"><div class="k">Take-home</div><div class="v">${money(netV)}</div></div>
+    <div class="stat"><div class="k">Budgeted</div><div class="v">${money(budgetV)}</div></div>
     <div class="stat"><div class="k">${leftV >= 0 ? "Left over" : "Over budget"}</div><div class="v ${leftV >= 0 ? "good" : "bad"}">${money(Math.abs(leftV))}</div></div>`
-    : `<div class="stat"><div class="k">Budgeted / ${PERIODS[vp].noun}</div><div class="v">${money(budgetV)}</div></div>`;
-
-  const meter = $("#budgetMeter");
-  meter.hidden = !hasPay;
-  meter.classList.toggle("over", used > 1);
-  $(".meter-fill", meter).style.width = `${Math.min(100, used * 100)}%`;
-  meter.title = `${pct(used, 0)} of take-home budgeted`;
+    : `<div class="stat"><div class="k">Budgeted</div><div class="v">${money(budgetV)}</div></div>`;
 
   const byCat: Map<string, number> = new Map();
   for (const i of state.items) byCat.set(i.category, (byCat.get(i.category) || 0) + annualOf(i));
   for (const l of ctx.extras) byCat.set(l.category || "other", (byCat.get(l.category || "other") || 0) + l.annual);
-  $("#categoryBreakdown").innerHTML = [...byCat.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([id, annual]) => {
-      const c = category(id);
-      return `<span class="cat-pill"><span class="dot" style="background:${c.color}"></span>${esc(c.name)} <b>${money(annual / vper)}</b><span class="pct">${r.net > 0 ? pct(annual / r.net, 0) : ""}</span></span>`;
-    }).join("");
+  const cats = [...byCat.entries()].sort((a, b) => b[1] - a[1]);
+
+  // One bar for the budget: each category's share of take-home, and the empty rest is what's left over.
+  // Over budget (or no pay yet), the bar is the whole budget instead.
+  const meter = $("#budgetMeter");
+  const scale = Math.max(r.net, ctx.budgetAnnual) || 1;
+  meter.hidden = !cats.length;
+  meter.classList.toggle("over", used > 1);
+  meter.innerHTML = cats.map(([id, annual]) =>
+    `<span style="width:${(annual / scale) * 100}%;background:${category(id).color}"></span>`).join("");
+  meter.title = hasPay ? `${pct(used, 0)} of take-home budgeted` : "";
+  $("#categoryBreakdown").innerHTML = cats.map(([id, annual]) => {
+    const c = category(id);
+    return `<li><span class="dot" style="background:${c.color}"></span>${esc(c.name)} <b>${money(annual / vper)}</b>${r.net > 0 ? ` <span>${pct(annual / r.net, 0)}</span>` : ""}</li>`;
+  }).join("");
 
   const have = new Set(state.items.map((i) => i.name.trim().toLowerCase()));
   const ideas = state.items.length < 8 ? BILL_IDEAS.filter((b) => !have.has(b.name.toLowerCase())) : [];
@@ -1093,7 +1106,8 @@ function renderBudget(ctx: AppContext) {
 
   const shares = [...state.items.map(annualOf), ...ctx.extras.map((l) => l.annual)].map((a) => a / (r.net || 1));
   const maxShare = Math.max(0.0001, ...shares);
-  const bar = (share: number) => `<span class="pctbar"><i style="width:${Math.round((share / maxShare) * 48)}px"></i>${pct(share)}</span>`;
+  const bar = (share: number, color: string) =>
+    `<span class="pctbar"><i style="width:${Math.round((share / maxShare) * 48)}px;background:${color}"></i>${pct(share)}</span>`;
 
   const itemRows = sortedItems().map((i) => {
     const annual = annualOf(i);
@@ -1119,7 +1133,7 @@ function renderBudget(ctx: AppContext) {
       <td class="hide-sm">${PERIODS[i.recurrence].label}</td>
       <td class="num hide-sm">${money(i.amount)}</td>
       <td class="num">${money(annual / vper)}</td>
-      <td class="num hide-sm">${bar(share)}</td>
+      <td class="num hide-sm">${bar(share, c.color)}</td>
       <td><div class="row-actions">
         <button type="button" class="icon-btn" data-act="edit" title="Edit" aria-label="Edit ${esc(i.name)}">${ICONS.edit}</button>
         <button type="button" class="icon-btn danger" data-act="delete" title="Delete" aria-label="Delete ${esc(i.name)}">${ICONS.del}</button>
@@ -1134,7 +1148,7 @@ function renderBudget(ctx: AppContext) {
       <td class="hide-sm">${esc(PERIODS[ctx.payPeriod].label)}</td>
       <td class="num hide-sm">${money(l.annual / ctx.perYear)}</td>
       <td class="num">${money(l.annual / vper)}</td>
-      <td class="num hide-sm">${bar(share)}</td>
+      <td class="num hide-sm">${bar(share, c.color)}</td>
       <td><div class="row-actions">${l.tab ? `<button type="button" class="icon-btn" data-goto="${esc(l.tab)}" title="Open ${esc(l.tab)}" aria-label="Open ${esc(l.tab)}">${ICONS.arrow}</button>` : ""}</div></td></tr>`;
   });
 

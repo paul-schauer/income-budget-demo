@@ -24,17 +24,16 @@
 <body>
   <div class="app">
     <header class="top">
-      <div>
-        <span class="badge" id="taxYearBadge">Tax year 2026</span>
-        <h1>Take-home &amp; budget</h1>
+      <div class="brand">
+        <div class="title-row">
+          <h1>Take-home &amp; budget</h1>
+          <span class="badge" id="taxYearBadge">Tax year 2026</span>
+        </div>
         <p class="sub">See what lands in your account each paycheck, then plan where it goes.</p>
       </div>
       <div class="top-actions">
         <div id="syncSlot" class="sync-slot"></div>
-        <button class="btn ghost" id="exportBtn" type="button" title="Download your data as JSON">Export</button>
-        <button class="btn ghost" id="importBtn" type="button" title="Load data from a JSON export">Import</button>
-        <input type="file" id="importFile" accept="application/json,.json" hidden>
-        <button class="btn ghost icon" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">◐</button>
+        <button class="btn ghost icon" id="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
       </div>
     </header>
 
@@ -75,80 +74,84 @@
 
         <div class="row">
           <div class="field">
-            <label for="filingStatus">Filing status</label>
-            <select id="filingStatus" data-field="filingStatus"></select>
-          </div>
-          <div class="field">
             <label for="payPeriod">Pay frequency</label>
             <select id="payPeriod" data-field="payPeriod"></select>
           </div>
-        </div>
-
-        <div class="row">
           <div class="field">
-            <label for="stateCode">State you live in</label>
-            <select id="stateCode" data-field="state"></select>
-          </div>
-          <div class="field">
-            <label for="localId">Local income tax</label>
-            <select id="localId" data-field="localId"></select>
+            <label for="nextPayday">Next payday</label>
+            <input id="nextPayday" data-field="nextPayday" type="date">
           </div>
         </div>
-        <div class="field" id="localRateField" hidden>
-          <label for="localRate">Local income tax rate</label>
-          <div class="suffix"><input id="localRate" data-field="localRate" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div>
-        </div>
-        <div class="seg small" role="radiogroup" aria-label="Local tax residency" data-field="localResident" id="residencySeg" hidden>
-          <button type="button" data-value="true">I live there</button>
-          <button type="button" data-value="false">I only work there</button>
-        </div>
-        <p class="hint" id="stateHint"></p>
+        <p class="hint">Your next payday lines bills up with paychecks on the Calendar tab.</p>
 
-        <div class="field">
-          <label for="nextPayday">Next payday</label>
-          <input id="nextPayday" data-field="nextPayday" type="date">
-        </div>
-        <p class="hint">Used to line up bills with paychecks on the Calendar tab.</p>
-
-        <div class="row">
-          <div class="field">
-            <label for="k401Percent">401(k) contribution</label>
-            <div class="suffix"><input id="k401Percent" data-field="k401Percent" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div>
-          </div>
-          <div class="field">
-            <span class="label">401(k) type</span>
-            <div class="seg small" role="radiogroup" aria-label="401(k) type" data-field="k401Type">
-              <button type="button" data-value="traditional">Traditional</button>
-              <button type="button" data-value="roth">Roth</button>
+        <div class="group">
+          <h3 class="group-title">Taxes</h3>
+          <div class="row">
+            <div class="field">
+              <label for="filingStatus">Filing status</label>
+              <select id="filingStatus" data-field="filingStatus"></select>
+            </div>
+            <div class="field">
+              <label for="dependents">Children under 17</label>
+              <input id="dependents" data-field="dependents" inputmode="numeric" autocomplete="off" placeholder="0">
             </div>
           </div>
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="birthYear">Year you were born</label>
-            <input id="birthYear" data-field="birthYear" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="e.g. 1985">
+          <div class="row">
+            <div class="field">
+              <label for="stateCode">State you live in</label>
+              <select id="stateCode" data-field="state"></select>
+            </div>
+            <div class="field">
+              <label for="localId">Local income tax</label>
+              <select id="localId" data-field="localId"></select>
+            </div>
           </div>
-          <div class="field">
-            <span class="label">401(k) limit</span>
-            <label class="check-box"><input type="checkbox" id="k401Max" aria-describedby="k401Hint"> Max it out</label>
+          <div class="field" id="localRateField" hidden>
+            <label for="localRate">Local income tax rate</label>
+            <div class="suffix"><input id="localRate" data-field="localRate" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div>
           </div>
+          <div class="seg small" role="radiogroup" aria-label="Local tax residency" data-field="localResident" id="residencySeg" hidden>
+            <button type="button" data-value="true">I live there</button>
+            <button type="button" data-value="false">I only work there</button>
+          </div>
+          <p class="hint" id="stateHint"></p>
         </div>
-        <p class="hint" id="k401Hint"></p>
 
-        <div class="row">
+        <div class="group">
+          <h3 class="group-title">401(k) &amp; benefits</h3>
+          <div class="row">
+            <div class="field">
+              <label for="k401Percent">401(k) contribution</label>
+              <div class="suffix"><input id="k401Percent" data-field="k401Percent" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div>
+            </div>
+            <div class="field">
+              <span class="label">401(k) type</span>
+              <div class="seg small" role="radiogroup" aria-label="401(k) type" data-field="k401Type">
+                <button type="button" data-value="traditional">Traditional</button>
+                <button type="button" data-value="roth">Roth</button>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="birthYear">Year you were born</label>
+              <input id="birthYear" data-field="birthYear" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="e.g. 1985">
+            </div>
+            <div class="field">
+              <span class="label">401(k) limit</span>
+              <label class="check-box"><input type="checkbox" id="k401Max" aria-describedby="k401Hint"> Max it out</label>
+            </div>
+          </div>
+          <p class="hint" id="k401Hint"></p>
           <div class="field">
             <label for="preTaxBenefits">Pre-tax benefits / yr</label>
             <div class="money"><span>$</span><input id="preTaxBenefits" data-field="preTaxBenefits" inputmode="decimal" autocomplete="off" placeholder="0"></div>
           </div>
-          <div class="field">
-            <label for="dependents">Children under 17</label>
-            <input id="dependents" data-field="dependents" inputmode="numeric" autocomplete="off" placeholder="0">
-          </div>
+          <p class="hint">Health, dental and vision premiums, HSA and FSA.</p>
         </div>
-        <p class="hint">Pre-tax benefits: health, dental and vision premiums, HSA, FSA.</p>
 
-        <div class="spouse" id="spouseBox" hidden>
-          <h3 class="sub-title">Spouse's pay</h3>
+        <div class="group spouse" id="spouseBox" hidden>
+          <h3 class="group-title">Spouse's pay</h3>
           <p class="hint">Leave blank if your spouse doesn't earn wages. Their pay is taxed together with yours on a joint return.</p>
           <div class="seg small" role="radiogroup" aria-label="Spouse's pay type" data-sfield="mode">
             <button type="button" data-value="salary">Salary</button>
@@ -174,21 +177,21 @@
               <select id="spousePayPeriod" data-sfield="payPeriod"></select>
             </div>
             <div class="field">
-              <label for="spouseK401">401(k) contribution</label>
-              <div class="suffix"><input id="spouseK401" data-sfield="k401Percent" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div>
+              <label for="spouseBenefits">Pre-tax benefits / yr</label>
+              <div class="money"><span>$</span><input id="spouseBenefits" data-sfield="preTaxBenefits" inputmode="decimal" autocomplete="off" placeholder="0"></div>
             </div>
           </div>
           <div class="row">
+            <div class="field">
+              <label for="spouseK401">401(k) contribution</label>
+              <div class="suffix"><input id="spouseK401" data-sfield="k401Percent" inputmode="decimal" autocomplete="off" placeholder="0"><span>%</span></div>
+            </div>
             <div class="field">
               <span class="label">401(k) type</span>
               <div class="seg small" role="radiogroup" aria-label="Spouse's 401(k) type" data-sfield="k401Type">
                 <button type="button" data-value="traditional">Traditional</button>
                 <button type="button" data-value="roth">Roth</button>
               </div>
-            </div>
-            <div class="field">
-              <label for="spouseBenefits">Pre-tax benefits / yr</label>
-              <div class="money"><span>$</span><input id="spouseBenefits" data-sfield="preTaxBenefits" inputmode="decimal" autocomplete="off" placeholder="0"></div>
             </div>
           </div>
           <div class="row">
@@ -225,37 +228,40 @@
         <h2 id="otherIncomeTitle" class="card-title">Other income</h2>
         <p class="hint">A side gig, a second job, interest or rental income, or money that isn't taxed. It's added to your household take-home.</p>
         <ul class="income-list" id="incomeList"></ul>
-        <form class="income-form" id="incomeForm" autocomplete="off">
-          <div class="field">
-            <label for="incName">Source</label>
-            <input id="incName" placeholder="e.g. Freelance design" maxlength="60" required>
-          </div>
-          <div class="row">
+        <details class="add-panel" id="incomeAdd">
+          <summary class="btn"><span aria-hidden="true">+</span> Add income</summary>
+          <form class="income-form" id="incomeForm" autocomplete="off">
             <div class="field">
-              <label for="incAmount">Amount</label>
-              <div class="money"><span>$</span><input id="incAmount" inputmode="decimal" placeholder="0.00" required></div>
+              <label for="incName">Source</label>
+              <input id="incName" placeholder="e.g. Freelance design" maxlength="60" required>
             </div>
-            <div class="field">
-              <label for="incRecurrence">Every</label>
-              <select id="incRecurrence"></select>
+            <div class="row">
+              <div class="field">
+                <label for="incAmount">Amount</label>
+                <div class="money"><span>$</span><input id="incAmount" inputmode="decimal" placeholder="0.00" required></div>
+              </div>
+              <div class="field">
+                <label for="incRecurrence">Every</label>
+                <select id="incRecurrence"></select>
+              </div>
             </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label for="incType">Kind</label>
-              <select id="incType"></select>
+            <div class="row">
+              <div class="field">
+                <label for="incType">Kind</label>
+                <select id="incType"></select>
+              </div>
+              <div class="field" id="incOwnerField" hidden>
+                <label for="incOwner">Whose</label>
+                <select id="incOwner"><option value="you">Mine</option><option value="spouse">Spouse's</option></select>
+              </div>
             </div>
-            <div class="field" id="incOwnerField" hidden>
-              <label for="incOwner">Whose</label>
-              <select id="incOwner"><option value="you">Mine</option><option value="spouse">Spouse's</option></select>
+            <p class="hint" id="incTypeHint"></p>
+            <div class="income-actions">
+              <button class="btn primary" type="submit" id="incSubmit">Add income</button>
+              <button class="btn ghost" type="button" id="incCancel">Cancel</button>
             </div>
-          </div>
-          <p class="hint" id="incTypeHint"></p>
-          <div class="income-actions">
-            <button class="btn primary" type="submit" id="incSubmit">Add income</button>
-            <button class="btn ghost" type="button" id="incCancel" hidden>Cancel</button>
-          </div>
-        </form>
+          </form>
+        </details>
       </section>
       </div>
 
@@ -277,12 +283,10 @@
             <button type="button" data-value="mine">Just my paycheck</button>
           </div>
           <div class="hero">
-            <div>
-              <div class="eyebrow" id="takeHomeLabel">Take-home per paycheck</div>
-              <div class="big" id="takeHome">$0.00</div>
-              <div class="muted" id="paychecksNote"></div>
-            </div>
-            <div class="raise" id="raiseNote"></div>
+            <div class="eyebrow" id="takeHomeLabel">Take-home per paycheck</div>
+            <div class="big" id="takeHome">$0.00</div>
+            <div class="muted" id="paychecksNote"></div>
+            <p class="raise" id="raiseNote"></p>
           </div>
 
           <div class="stats" id="stats"></div>
@@ -328,12 +332,13 @@
             <h2 id="budgetTitle" class="card-title">Budget</h2>
             <div class="seg small" role="radiogroup" aria-label="Show budget amounts per" id="viewSeg"></div>
           </div>
-          <div class="summary" id="budgetSummary"></div>
+          <div class="summary" id="budgetSummary" role="group"></div>
         </div>
 
         <p class="notice" id="budgetPayNotice" hidden>Enter your pay to see how much is left over after these bills. <button type="button" class="linklike" data-goto="paycheck" data-goto-focus="#salary">Enter your pay</button></p>
 
-        <div class="meter" id="budgetMeter" aria-hidden="true"><div class="meter-fill"></div></div>
+        <div class="bar cat-bar" id="budgetMeter" aria-hidden="true"></div>
+        <ul class="legend cat-legend" id="categoryBreakdown"></ul>
 
         <form class="add" id="addForm" autocomplete="off">
           <div class="field grow">
@@ -363,8 +368,6 @@
           <span class="label">Quick add</span>
           <div class="ideas"></div>
         </div>
-
-        <div class="cats" id="categoryBreakdown"></div>
 
         <div class="table-wrap">
           <table class="items" id="itemsTable">
@@ -399,7 +402,12 @@
 
     <footer class="foot">
       <span id="saveNote">Saved automatically in this browser.</span>
-      <button type="button" class="linklike" id="resetBtn">Reset everything</button>
+      <span class="foot-actions">
+        <button type="button" class="linklike" id="exportBtn" title="Download your data as JSON">Export</button>
+        <button type="button" class="linklike" id="importBtn" title="Load data from a JSON export">Import</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <button type="button" class="linklike" id="resetBtn">Reset everything</button>
+      </span>
     </footer>
   </div>
 
