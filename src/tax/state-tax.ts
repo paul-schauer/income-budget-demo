@@ -8,7 +8,7 @@
  * Estimates only, not tax advice.
  */
 import type {
-  Brackets, FilingStatus, LocalChoice, LocalResult, PayrollAmount, StateContext, StateEntry, StateResult, StateTable,
+  Brackets, FilingStatus, LocalChoice, LocalResult, PayrollAmount, StateContext, StateEntry, StateLocal, StateResult, StateTable,
 } from "./types";
 
 export const STATUSES: FilingStatus[] = ["single", "mfj", "mfs", "hoh"];
@@ -162,6 +162,15 @@ export function computeLocal(
     default:
       return none;
   }
+}
+
+/**
+ * Whether the tax for this local depends on living there or only working there. Taxes figured on
+ * state taxable income (Maryland counties, New York City, Portland's) are owed only by residents,
+ * so picking one means you live there and nothing asks.
+ */
+export function asksResidency(l: Pick<StateLocal, "type"> | null | undefined): boolean {
+  return !!l && (l.type === "mi-city" || l.type === "rate-on-wages" || l.type === "percent-of-state-tax");
 }
 
 /** Employee payroll deductions (SDI, paid family leave, ...) for one earner's wages. */

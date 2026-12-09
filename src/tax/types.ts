@@ -132,6 +132,7 @@ export interface StateTaxApi {
   compute(code: string, ctx: StateContext): StateResult;
   incomeTax(d: StateEntry, ctx: StateContext): { base: number; taxable: number; tax: number };
   computeLocal(d: Partial<StateEntry>, local: LocalChoice | undefined, wages: number, stateTaxable: number, ctx: StateContext, stateTax?: number): LocalResult;
+  asksResidency(l: Pick<StateLocal, "type"> | null | undefined): boolean;
   payrollFor(d: Partial<StateEntry>, wages: number): PayrollAmount[];
   bracketTax(taxable: number, brackets: Brackets): number;
   validate(d: unknown): string[];

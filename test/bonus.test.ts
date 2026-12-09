@@ -48,6 +48,24 @@ test("bonus: 401(k) % comes out pre-tax (not for FICA or city); Roth doesn't cut
   near(roth.michigan, 425);
 });
 
+test("bonus: Maryland county tax is withheld on the bonus less pre-tax 401(k), like the state's", () => {
+  const input: TaxInput = { ...single60k, grossAnnual: 80000, k401Percent: 10, state: "MD", local: { id: "montgomery" } };
+  const b = B.bonusEstimate({ taxInput: input, amount: 10000, ytdWages: 50000 });
+  near(b.k401, 1000);
+  // Montgomery County: 3.20% of Maryland taxable income.
+  near(b.city, (10000 - 1000) * 0.032);
+  near(b.actual.city, (10000 - 1000) * 0.032);
+});
+
+test("bonus: Pennsylvania withholding includes the 401(k) part, since the state taxes deferrals", () => {
+  const input: TaxInput = { ...single60k, grossAnnual: 80000, k401Percent: 10, state: "PA" };
+  const b = B.bonusEstimate({ taxInput: input, amount: 10000, ytdWages: 50000 });
+  near(b.k401, 1000);
+  near(b.federal, 0.22 * (10000 - 1000));
+  near(b.michigan, 10000 * 0.0307);
+  near(b.actual.michigan, 10000 * 0.0307);
+});
+
 test("bonus: 401(k) stops at the annual limit", () => {
   const input = { ...single60k, grossAnnual: 400000, k401Percent: 10 };
   const b = B.bonusEstimate({ taxInput: input, amount: 50000, ytdWages: 0 });

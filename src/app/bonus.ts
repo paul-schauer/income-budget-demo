@@ -6,6 +6,7 @@
  * (this browser only), not in App state.
  */
 import * as Tax from "../tax/tax";
+import * as StateTax from "../tax/state-tax";
 import type { FilingStatus, TaxResult } from "../tax/types";
 import { App } from "./core";
 import type { AppContext, AppModule, Income } from "./types";
@@ -54,12 +55,17 @@ export function bonusEstimate(o: BonusInput): BonusResult {
   const priorYearWages = input.priorYearWages ?? you.gross - you.benefits;
   const after = Tax.calculate(Object.assign({}, input, { grossAnnual: you.gross + amount, k401Annual: you.k401 + k401, priorYearWages }));
 
-  // State withholding at the state's supplemental rate (named `michigan` for older callers).
-  const michigan = base.state.code ? incomeWages * base.state.supplementalRate : 0;
-  // Local: wage-based local taxes apply to the whole bonus (401(k) deferrals included);
-  // income-based ones (county or city brackets) follow the change in the annual tax.
+  // State withholding at the state's supplemental rate (named `michigan` for older callers), on the
+  // bonus less pre-tax 401(k), or on all of it where the state taxes 401(k) deferrals (Pennsylvania).
+  const sd = StateTax.get(base.state.code);
+  const stateWages = sd?.taxes401k ? amount : incomeWages;
+  const michigan = base.state.code ? stateWages * base.state.supplementalRate : 0;
+  // Local: wage-based local taxes apply to the whole bonus (401(k) deferrals included), and a flat rate
+  // on state taxable income (Maryland counties) to what the state taxes. Graduated ones (city brackets,
+  // a share of state tax) follow the change in the annual tax.
   const localRate = base.local.rate || 0; // null: no flat local rate
-  const city = localRate > 0 ? amount * localRate : Math.max(0, after.localTax - base.localTax);
+  const local = (sd?.locals || []).find((l) => l.id === base.local.id);
+  const city = localRate > 0 ? (local?.type === "rate-on-state-taxable" ? stateWages : amount) * localRate : Math.max(0, after.localTax - base.localTax);
   const payroll = Math.max(0, after.payroll - base.payroll); // state SDI / paid leave on the bonus
   const withheld = federal + socialSecurity + medicare + michigan + city + payroll;
   const net = amount - k401 - withheld;

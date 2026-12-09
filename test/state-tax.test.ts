@@ -120,6 +120,13 @@ test("local tax types", () => {
   near(S.compute("ZG", { ...base, local: { id: "nope" } }).local.tax, 0);
 });
 
+test("only locals whose tax depends on where you live ask about residency", () => {
+  for (const type of ["mi-city", "rate-on-wages", "percent-of-state-tax"] as const) assert.equal(S.asksResidency({ type }), true, type);
+  for (const type of ["rate-on-state-taxable", "brackets-on-state-taxable"] as const) assert.equal(S.asksResidency({ type }), false, type);
+  assert.equal(S.asksResidency(null), false);
+  assert.equal(S.asksResidency(undefined), false);
+});
+
 test("states that start from federal taxable income, and ones that tax 401(k) deferrals", () => {
   const r = S.compute("ZF", household());
   near(r.taxable, 97000 - 32200 + 3000);

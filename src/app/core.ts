@@ -9,7 +9,7 @@
  */
 import * as Tax from "../tax/tax";
 import * as StateTax from "../tax/state-tax";
-import type { IncomeType, Period, Person, StateLocal, TaxInput, TaxResult } from "../tax/types";
+import type { IncomeType, LocalChoice, Period, Person, StateLocal, TaxInput, TaxResult } from "../tax/types";
 import type {
   AppApi, AppContext, AppEvent, AppModule, AppState, BaseContext, BudgetItem, BudgetLine,
   Category, CategoryId, ExtraIncome, Income, Spouse, Tab,
@@ -312,6 +312,21 @@ function ageOf(birthYear: unknown): number | undefined {
   return Number.isInteger(y) && y >= 1900 && y <= Tax.TAX_YEAR ? Tax.TAX_YEAR - y : undefined;
 }
 
+/** A state's local tax entry by id, or null (for "none", "custom" or an id the state doesn't have). */
+function findLocal(stateCode: string, localId: string): StateLocal | null {
+  const d = StateTax.get(stateCode);
+  return (d && (d.locals || []).find((l) => l.id === localId)) || null;
+}
+
+/**
+ * Your local tax as the engine takes it. The resident / nonresident switch shows only where it changes
+ * the tax, so a "nonresident" left over from an earlier city counts only where you can see it.
+ */
+export function localChoice(inc: Pick<Income, "state" | "localId" | "localResident" | "localRate">): LocalChoice {
+  const asks = StateTax.asksResidency(findLocal(inc.state, inc.localId));
+  return { id: inc.localId, resident: !asks || inc.localResident !== false, customRate: Number(inc.localRate) || 0 };
+}
+
 function taxInput(): TaxInput {
   const inc = state.income;
   const sp = state.spouse;
@@ -328,7 +343,7 @@ function taxInput(): TaxInput {
     extraWithholdingAnnual: (Number(inc.extraWithholding) || 0) * PERIODS[inc.payPeriod].perYear,
     withholdShortfall: inc.withholdShortfall,
     state: inc.state,
-    local: { id: inc.localId, resident: inc.localResident, customRate: Number(inc.localRate) || 0 },
+    local: localChoice(inc),
     spouse: isJoint() ? {
       grossAnnual: spouseGross(),
       k401Percent: Number(sp.k401Percent) || 0,
@@ -436,7 +451,7 @@ function setupInputs() {
       if (el.tagName === "SELECT") {
         fields(state.income)[f] = el.value;
         if (f === "payPeriod") state.view = null;
-        if (f === "state") { state.income.localId = "none"; renderLocalOptions(); }
+        if (f === "state") { state.income.localId = "none"; state.income.localResident = true; renderLocalOptions(); }
       } else if (el.type === "date") {
         fields(state.income)[f] = el.value || "";
       } else {
@@ -555,13 +570,12 @@ function syncSegments() {
   // Local tax: the rate box for "Other", and the residency switch where the rate depends on it.
   const local = currentLocal();
   $("#localRateField").hidden = state.income.localId !== "custom";
-  $("#residencySeg").hidden = !local || !["mi-city", "rate-on-wages", "percent-of-state-tax"].includes(local.type);
+  $("#residencySeg").hidden = !StateTax.asksResidency(local);
 }
 
 /** The selected local tax entry from the state's list, or null. */
 function currentLocal(): StateLocal | null {
-  const d = StateTax.get(state.income.state);
-  return (d && (d.locals || []).find((l) => l.id === state.income.localId)) || null;
+  return findLocal(state.income.state, state.income.localId);
 }
 
 function renderLocalOptions() {
