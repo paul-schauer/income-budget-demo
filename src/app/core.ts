@@ -61,7 +61,7 @@ const DEFAULT_INCOME: Income = {
   localId: "none",    // a local tax from the state's list, "custom", or "none"
   localResident: true,
   localRate: 0,       // percent, for localId "custom"
-  withholdShortfall: false, // extra withholding = what employers' withholding misses (the results card's checkbox)
+  withholdShortfall: false, // extra withholding = what employers' withholding misses (the switch beside that box)
 };
 
 // A spouse's pay only counts on a joint return.
@@ -410,9 +410,15 @@ function setupTabs() {
     e.preventDefault();
     switchTab(link.dataset.goto);
     window.scrollTo({ top: 0 });
-    // data-goto-focus="<selector>" puts the cursor where the user needs to type next.
+    // data-goto-focus="<selector>" puts the cursor where the user needs to type next, opening a
+    // collapsed section (More W-4 options) and scrolling down to it if it's below the fold.
     const target = link.dataset.gotoFocus && (document.querySelector(link.dataset.gotoFocus) as HTMLElement | null);
-    if (target) target.focus({ preventScroll: true });
+    if (target) {
+      const section = target.closest("details");
+      if (section) section.open = true;
+      target.focus({ preventScroll: true });
+      if (target.getBoundingClientRect().bottom > window.innerHeight) target.scrollIntoView({ block: "center" });
+    }
   });
   window.addEventListener("hashchange", () => switchTab(location.hash.slice(1)));
   let initial = location.hash.slice(1);
@@ -608,7 +614,7 @@ function refreshInputs() {
   }
   renderLocalOptions();
   const adv = $("#moreOptions") as HTMLDetailsElement | null;
-  if (adv && (state.income.extraWithholding > 0 || state.income.otherDependents > 0)) adv.open = true;
+  if (adv && (state.income.extraWithholding > 0 || state.income.otherDependents > 0 || state.income.withholdShortfall)) adv.open = true;
   syncSegments();
 }
 
@@ -888,8 +894,9 @@ function renderK401(p: Person | null, who: "you" | "spouse") {
 }
 
 /**
- * Results card: how far employers' federal withholding falls short of the tax owed, and the checkbox
- * that withholds the difference. The W-4 field shows the recommended amount while it's checked.
+ * How far employers' federal withholding falls short of the tax owed: a note on the results card, and
+ * a switch beside the extra withholding box that withholds the difference. While it's on, the box
+ * shows the recommended amount and is locked, like the 401(k) % box with "Max it out".
  */
 function renderWithholding(r: TaxResult) {
   const w = r.withholding;
@@ -898,38 +905,42 @@ function renderWithholding(r: TaxResult) {
   if (on) extraEl.value = (r.people[0].extraWithholding / PERIODS[state.income.payPeriod].perYear).toFixed(2);
   else if (extraEl.disabled) extraEl.value = state.income.extraWithholding ? String(state.income.extraWithholding) : "";
   extraEl.disabled = on;
-  $("#extraHint").hidden = !on;
 
   // Per paycheck of whoever's W-4 the extra goes on. Under $1 a paycheck isn't worth a W-4 change.
   const per = PERIODS[w.payer === "spouse" ? state.spouse.payPeriod : state.income.payPeriod].perYear;
   const short = w.shortfall / per >= 1;
+  const perCheck = money(w.shortfall / per);
+  const w4 = w.payer === "spouse" ? "your spouse's W-4" : "your W-4";
+
+  // The switch: offered while there's a shortfall to withhold, and kept while it's on so it can be turned off.
+  $("#withholdField").hidden = !short && !on;
+  ($("#withholdShortfall") as HTMLInputElement).checked = on;
+  $("#withholdLabel").textContent = `Use ${perCheck}`;
+  $("#extraHint").textContent = "Extra withholding is W-4 step 4(c)." + (!on ? ""
+    : ` It's set to what your employers would miss${w.payer === "spouse" ? ", on your spouse's W-4 since you have no wages" : ""}. Turn the switch off to enter your own.`);
+
   const note = $("#withholdNote");
   note.hidden = !short && !on;
-  ($("#withholdShortfall") as HTMLInputElement).checked = on;
   if (note.hidden) return;
 
   const owe = w.due / per >= 1;
   note.classList.toggle("short", owe);
-  const perCheck = money(w.shortfall / per);
-  const w4 = w.payer === "spouse" ? "your spouse's W-4" : "your W-4";
   const why = r.people.length > 1 || state.extraIncome.some((x) => x.type === "w2" && x.amount > 0)
     ? " Each employer withholds as if its job were your only income." : "";
   const current = r.people[w.payer === "spouse" ? 1 : 0].extraWithholding / per;
-  let text;
   if (!short) {
-    text = "Your employers' withholding should cover your federal income tax, so you don't need any extra.";
+    note.textContent = "Your employers' withholding should cover your federal income tax, so you don't need any extra.";
   } else if (owe) {
-    text = `<b>Your federal withholding is about ${usd0.format(w.due)} a year short</b>, so you'd owe that when you file.${why} ` +
+    note.innerHTML = `<b>Your federal withholding is about ${usd0.format(w.due)} a year short</b>, so you'd owe that when you file.${why} ` +
       `Withholding <b>${perCheck}</b> extra per paycheck${current >= 1 ? ` instead of ${money(current)}` : ""} (step 4(c) of ${w4}) covers it. ` +
-      "Take-home here is what your paychecks pay, so it doesn't set that aside.";
+      "Take-home here is what your paychecks pay, so it doesn't set that aside. " +
+      `<button type="button" class="linklike" data-goto="paycheck" data-goto-focus="#withholdShortfall">Set your extra withholding</button>`;
   } else if (on) {
-    text = `<b>Withholding ${perCheck} extra per paycheck</b> covers the ${usd0.format(w.shortfall)} a year your employers would miss.${why} ` +
+    note.innerHTML = `<b>Withholding ${perCheck} extra per paycheck</b> covers the ${usd0.format(w.shortfall)} a year your employers would miss.${why} ` +
       `Put it in step 4(c) of ${w4}. Take-home here already takes it out.`;
   } else {
-    text = `Your extra withholding covers the ${usd0.format(w.shortfall)} a year your employers would miss.${why}`;
+    note.textContent = `Your extra withholding covers the ${usd0.format(w.shortfall)} a year your employers would miss.${why}`;
   }
-  $("#withholdText").innerHTML = text;
-  $("#withholdLabel").textContent = short ? `Withhold ${perCheck} extra per paycheck` : "Withhold the recommended extra";
 }
 
 function renderStateHint(r: TaxResult) {

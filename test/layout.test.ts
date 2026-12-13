@@ -26,3 +26,27 @@ test("the tab bar stays in normal flow", () => {
     assert.doesNotMatch(body, /position\s*:\s*(fixed|absolute|sticky)/, selector.trim());
   }
 });
+
+// On/off settings are switches: a checkbox with role="switch" and the .switch style, never a bare checkbox.
+// Scans the page and the TypeScript sources (bonus.ts renders its own).
+test("every checkbox is drawn as a switch", () => {
+  const list = (dir: string) => fs.readdirSync(path.join(root, dir), { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith(".ts")).map((f) => `${dir}/${f}`);
+  const boxes = ["public/index.html", ...list("src")].flatMap((f) =>
+    [...fs.readFileSync(path.join(root, f), "utf8").matchAll(/<input\b[^>]*type="checkbox"[^>]*>/g)].map((m) => ({ f, tag: m[0] })));
+  assert.ok(boxes.length >= 4);
+  for (const { f, tag } of boxes) {
+    assert.match(tag, /role="switch"/, `${f}: ${tag}`);
+    assert.match(tag, /class="[^"]*\bswitch\b[^"]*"/, `${f}: ${tag}`);
+  }
+});
+
+// The switch that withholds what employers miss sits beside the box it fills in, not on the results card.
+test("the withholding switch is next to the extra withholding box", () => {
+  const html = fs.readFileSync(path.join(root, "public/index.html"), "utf8");
+  const w4 = html.slice(html.indexOf('id="moreOptions"'), html.indexOf("</details>", html.indexOf('id="moreOptions"')));
+  assert.match(w4, /id="extraWithholding"/);
+  assert.match(w4, /id="withholdShortfall"/);
+  const results = html.slice(html.indexOf('class="card results"'), html.indexOf("</section>", html.indexOf('class="card results"')));
+  assert.doesNotMatch(results, /type="checkbox"/);
+});

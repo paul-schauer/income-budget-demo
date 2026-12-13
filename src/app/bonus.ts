@@ -219,7 +219,7 @@ function build() {
         </div>
       </div>
       <p class="hint" id="bonusYtdHint"></p>
-      <label class="bonus-check"><input type="checkbox" id="bonus401k" data-b="apply401k"> My 401(k) % also comes out of bonuses</label>
+      <label class="bonus-switch"><input type="checkbox" role="switch" class="switch" id="bonus401k" data-b="apply401k"> My 401(k) % also comes out of bonuses</label>
     </div>
     <div data-bpanel="overtime">
       <div class="row">

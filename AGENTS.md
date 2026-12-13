@@ -56,6 +56,7 @@ These have to agree, and `test/pwa.test.ts` checks the first two:
 - `public/app.js` is one classic (IIFE) script, so `index.html` also works opened straight from disk. Don't switch to module scripts or split the bundle.
 - The Content Security Policy (`server/http.ts`) only allows scripts from the app's own files: no inline `<script>` blocks and no `on*=` attributes.
 - iPhone Safari layout rules, enforced by `test/layout.test.ts`: no `position: sticky` anywhere, and the tab bar stays in normal flow, never fixed to the bottom.
+- On/off settings are switches, not checkboxes: `<input type="checkbox" role="switch" class="switch">`, styled in `public/styles.css`. `test/layout.test.ts` checks every checkbox in the page and in `src/`.
 - Keep `const VERSION = "v1";` in `src/sw.ts` one declaration with a plain string literal. The server rewrites that line with a hash of the app's files, so each deploy updates installed copies.
 
 ### Tax figures
