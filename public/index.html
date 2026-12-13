@@ -130,7 +130,7 @@
           </div>
           <div class="field">
             <span class="label">401(k) limit</span>
-            <label class="check-box"><input type="checkbox" id="k401Max" aria-describedby="k401Hint"> Max it out</label>
+            <label class="switch-box"><input type="checkbox" role="switch" class="switch" id="k401Max" aria-describedby="k401Hint"> Max it out</label>
           </div>
         </div>
         <p class="hint" id="k401Hint"></p>
@@ -198,7 +198,7 @@
             </div>
             <div class="field">
               <span class="label">401(k) limit</span>
-              <label class="check-box"><input type="checkbox" id="spouseK401Max" aria-describedby="spouseHint"> Max it out</label>
+              <label class="switch-box"><input type="checkbox" role="switch" class="switch" id="spouseK401Max" aria-describedby="spouseHint"> Max it out</label>
             </div>
           </div>
           <p class="hint" id="spouseHint"></p>
@@ -209,15 +209,21 @@
           <div class="row">
             <div class="field">
               <label for="extraWithholding">Extra federal / paycheck</label>
-              <div class="money"><span>$</span><input id="extraWithholding" data-field="extraWithholding" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+              <div class="money"><span>$</span><input id="extraWithholding" data-field="extraWithholding" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="extraHint"></div>
             </div>
-            <div class="field">
-              <label for="otherDependents">Other dependents</label>
-              <input id="otherDependents" data-field="otherDependents" inputmode="numeric" autocomplete="off" placeholder="0">
+            <div class="field" id="withholdField" hidden>
+              <span class="label" id="withholdHead">Recommended extra</span>
+              <label class="switch-box"><input type="checkbox" role="switch" class="switch" id="withholdShortfall" aria-labelledby="withholdHead withholdLabel" aria-describedby="extraHint"> <span id="withholdLabel">Use $0.00</span></label>
             </div>
           </div>
-          <p class="hint">Extra withholding is W-4 step 4(c). Other dependents (17+ or relatives) get a $500 credit each.</p>
-          <p class="hint" id="extraHint" hidden>Extra withholding is set to the recommended amount. Uncheck the box under your take-home to enter your own.</p>
+          <p class="hint" id="extraHint">Extra withholding is W-4 step 4(c).</p>
+          <div class="row">
+            <div class="field">
+              <label for="otherDependents">Other dependents</label>
+              <input id="otherDependents" data-field="otherDependents" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="dependentsHint">
+            </div>
+          </div>
+          <p class="hint" id="dependentsHint">Other dependents (17+ or relatives) get a $500 credit each.</p>
         </details>
       </section>
 
@@ -288,10 +294,7 @@
           <div class="stats" id="stats"></div>
           <p class="notice" id="stateNote" hidden></p>
           <p class="notice" id="setAsideNote" hidden></p>
-          <div class="notice withhold" id="withholdNote" hidden>
-            <p id="withholdText"></p>
-            <label class="withhold-check"><input type="checkbox" id="withholdShortfall"> <span id="withholdLabel">Withhold the recommended extra</span></label>
-          </div>
+          <p class="notice withhold" id="withholdNote" hidden></p>
 
           <div class="flow">
             <div class="flow-head">

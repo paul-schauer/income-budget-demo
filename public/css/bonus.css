@@ -5,8 +5,7 @@
 .bonus-head .card-title { margin: 0; }
 .bonus-head .seg { margin-bottom: 0; }
 
-.bonus-check { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 13px; color: var(--muted); cursor: pointer; }
-#bonusRoot .bonus-check input { width: 18px; height: 18px; padding: 0; margin: 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+.bonus-switch { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 13px; color: var(--muted); cursor: pointer; }
 
 .bonus-rate { height: 42px; display: flex; align-items: center; gap: 2px; padding: 0 12px; border: 1px dashed var(--line); border-radius: 10px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
 .bonus-rate small { color: var(--muted); font-weight: 500; font-size: 12px; }

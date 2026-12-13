@@ -18,7 +18,7 @@ Written in TypeScript. The browser app builds to static files; the included Node
   - **Max it out**: put in the most you can pre-tax for your age: $24,500, plus a catch-up at 50 and up ($8,000, or $11,250 at 60 to 63). With pay over $150,000 a catch-up can only go in as Roth, so max-out stops at $24,500, and a % that goes past it puts the catch-up in as Roth.
   - Child and other-dependent credits, and extra W-4 withholding.
   - Take-home is what your paychecks pay: federal tax as each employer withholds it.
-  - A **withholding check**: when two jobs (yours and your spouse's, or a second job) will withhold too little federal tax, it shows what you'd owe when you file and the extra per paycheck that covers it. A checkbox puts that amount in your W-4 extra withholding and takes it out of take-home.
+  - A **withholding check**: when two jobs (yours and your spouse's, or a second job) will withhold too little federal tax, it shows what you'd owe when you file and the extra per paycheck that covers it. A switch beside the extra withholding box puts that amount in it and takes it out of take-home.
   - A "where each paycheck goes" bar and the take-home value of a $1,000 raise.
   - A **bonus & overtime estimator**: withholding on a bonus check vs. the actual tax on it at year end, and extra take-home from overtime, including the 2026 overtime deduction.
   - **Compare a salary**: your take-home at another salary or hourly rate, with every other setting kept the same. Shows now, new and the change line by line, how much of a raise you keep, and what's left after your budget.
